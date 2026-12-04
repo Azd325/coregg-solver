@@ -54,7 +54,7 @@ The simulator uses these rules, as observed in game:
 - The PSU load is the CPU draw plus the GPU draw. It must not exceed the PSU output.
 - The machine boots when all four parts are picked and every resource and the PSU fit. The game refuses to install a program that does not fit.
 
-Porter-triX lr8 has no consumption data yet. The simulator cannot check it, so a loadout with it that otherwise fits shows "cannot tell". The game rounds the values it shows, so a margin under 0.01 can go either way. A program's power varies inside its range from install to install, so the page shows only the range.
+The game rounds the values it shows, so a margin under 0.01 can go either way. A program's power varies inside its range from install to install, so the page shows only the range.
 
 ## How it picks a move
 

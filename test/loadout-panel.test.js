@@ -55,13 +55,13 @@ test("a starter rig with Seeker-IV and Cypher+ shows the RAM shortfall, the PSU 
   assert.equal(text("loadout-price"), "Total price: 17,020 CR");
 });
 
-test("a fitting loadout boots, and a program without data turns it into cannot tell", async () => {
+test("a fitting loadout boots, and adding Porter-triX lr8 shows its shortfalls", async () => {
   const { text, choose, tick } = await openPage();
   for (const [category, name] of Object.entries({ ...STARTER, ram: "Emerald H3S12" })) choose(category, name);
   tick("Cypher+ v1.4");
   assert.equal(text("loadout-summary"), "Boots. Every resource and the PSU fit.");
   tick("Porter-triX lr8");
-  assert.equal(text("loadout-summary"), "Cannot tell. No consumption data for Porter-triX lr8. Everything else fits.");
+  assert.equal(text("loadout-summary"), "No boot. CPU frequency short by 2.6 GHz, GPU power short by 0.17 PFLOPS and GPU memory short by 0.35 TB.");
 });
 
 test("a partial pick names the missing parts, and Clear loadout empties the panel", async () => {
@@ -91,5 +91,6 @@ test("program cards show power as a range, never one value", async () => {
   const { document } = await openPage();
   const facts = [...document.querySelectorAll(".loadout-program-facts")].map((node) => node.textContent);
   assert.ok(facts.includes("DECRYPT 8–25 · 6,440 CR"));
-  assert.ok(facts.includes("HACK 12–25 · 74,760 CR · no consumption data"));
+  assert.ok(facts.includes("HACK 12–25 · 74,760 CR"));
+  assert.ok(facts.every((line) => !line.includes("no consumption data")));
 });

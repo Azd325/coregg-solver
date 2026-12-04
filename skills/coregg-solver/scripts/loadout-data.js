@@ -154,7 +154,14 @@ export const SOFTWARE = [
     abilities: [
       { type: "HACK", power: [12, 25], servers: ["CEDRT private", "USOL public", "USOL private", "D4RK T4"] },
     ],
-    consumption: null,
+    consumption: {
+      cpuFrequency: { base: 0, min: 9.8, max: 13.42 },
+      cpuCores: { base: 2, min: 2, max: 8 },
+      gpuPower: { base: 0.61, min: 0.82, max: 1.15 },
+      gpuMemory: { base: 0.8, min: 1.25, max: 2.48 },
+      ramFrequency: { base: 0, min: 0.48, max: 1.4 },
+      ramMemory: { base: 1.7, min: 2.5, max: 8.6 },
+    },
   },
   {
     name: "Lyapun AA8", manufacturer: "VolgaSoft", tier: 3, price: 82560, market: "SOYUZ RM7", reputation: 3,

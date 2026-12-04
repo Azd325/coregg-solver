@@ -83,22 +83,47 @@ test("a draw equal to the PSU output still boots", () => {
   assert.equal(analysis.boot, "yes");
 });
 
+const UNMEASURED = { name: "Unmeasured", price: 100, consumption: null };
+
 test("software with unknown consumption makes a fitting loadout unknown, not yes", () => {
   const analysis = analyzeLoadout(rig("M-Mate J12-40", "OmniPix 23.2", "Emerald H3S12", "1Y Series 1550 2kW"), [
     program("Seeker-IV v0.6"),
     program("Cypher+ v1.4"),
-    program("Porter-triX lr8"),
+    UNMEASURED,
   ]);
   assert.equal(analysis.boot, "unknown");
-  assert.deepEqual(analysis.unchecked, ["Porter-triX lr8"]);
+  assert.deepEqual(analysis.unchecked, ["Unmeasured"]);
   assert.equal(byKey(analysis).ramMemory[0], 4.2);
-  assert.equal(analysis.price, 103165);
+  assert.equal(analysis.price, 28505);
 });
 
 test("a known shortfall stays a no even with an unknown program", () => {
-  const analysis = analyzeLoadout(rig(...STARTER), [program("Seeker-IV v0.6"), program("Cypher+ v1.4"), program("Porter-triX lr8")]);
+  const analysis = analyzeLoadout(rig(...STARTER), [program("Seeker-IV v0.6"), program("Cypher+ v1.4"), UNMEASURED]);
   assert.equal(analysis.boot, "no");
-  assert.deepEqual(analysis.unchecked, ["Porter-triX lr8"]);
+  assert.deepEqual(analysis.unchecked, ["Unmeasured"]);
+});
+
+test("Porter-triX lr8 alone needs the required values on its card", () => {
+  const analysis = analyzeLoadout(rig("UNO 6.651", "Force Recon 13D", "C-Stack 10.8", "Quartz 28-BR"), [program("Porter-triX lr8")]);
+  assert.deepEqual(byKey(analysis), {
+    cpuFrequency: [9.8, 12.7, true],
+    cpuCores: [2, 6, true],
+    gpuPower: [0.82, 1.03, true],
+    gpuMemory: [1.25, 1.5, true],
+    ramFrequency: [0.48, 1.46, true],
+    ramMemory: [2.5, 10, true],
+  });
+  assert.equal(analysis.boot, "yes");
+  assert.deepEqual(analysis.unchecked, []);
+  assert.equal(analysis.price, 207760);
+});
+
+test("Porter-triX lr8 with Cypher+ v1.4 adds both bases and the largest uplift", () => {
+  const analysis = analyzeLoadout(rig(...STARTER), [program("Cypher+ v1.4"), program("Porter-triX lr8")]);
+  assert.deepEqual(
+    analysis.resources.map((r) => r.demand),
+    [9.8, 4, 1.05, 1.35, 0.48, 4.2],
+  );
 });
 
 test("a missing part means no boot and zero supply for its resources", () => {
@@ -159,10 +184,10 @@ test("item lookup ignores case and extra spaces", () => {
   assert.equal(findItem(HARDWARE, "Nope"), undefined);
 });
 
-test("the catalog holds 19 parts and 13 programs, and only Porter-triX lr8 lacks consumption", () => {
+test("the catalog holds 19 parts and 13 programs, all with consumption", () => {
   const count = (category) => HARDWARE.filter((item) => item.category === category).length;
   assert.deepEqual([count("CPU"), count("GPU"), count("RAM"), count("PSU")], [6, 4, 5, 4]);
   assert.equal(SOFTWARE.length, 13);
-  assert.deepEqual(SOFTWARE.filter((item) => !item.consumption).map((item) => item.name), ["Porter-triX lr8"]);
+  assert.deepEqual(SOFTWARE.filter((item) => !item.consumption).map((item) => item.name), []);
   assert.equal(new Set([...HARDWARE, ...SOFTWARE].map((item) => item.name)).size, 32);
 });

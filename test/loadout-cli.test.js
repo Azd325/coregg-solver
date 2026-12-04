@@ -43,10 +43,10 @@ test("check prints the verdict, every resource, the PSU and the price", () => {
   );
 });
 
-test("check says boot unknown and names the program it cannot check", () => {
+test("check tests Porter-triX lr8 against the parts", () => {
   const result = run("check", "--cpu", "M-Mate J12-40", "--gpu", "OmniPix 23.2", "--ram", "Emerald H3S12", "--psu", "1Y Series 1550 2kW", "--software", "Porter-triX lr8");
   assert.equal(result.status, 0);
-  assert.match(result.stdout, /^boot: unknown\nreason: no consumption data for Porter-triX lr8; everything else fits\nunchecked\[1\]: Porter-triX lr8\n/);
+  assert.match(result.stdout, /^boot: no\nreason: cpuFrequency short by 2.6 GHz; gpuMemory short by 0.25 TB\nresources\[6\]/);
 });
 
 test("check names a missing part and a PSU shortfall", () => {
@@ -85,7 +85,7 @@ test("the home view shows the whole catalog with counts and next steps", () => {
   for (const header of ["cpu[6]", "gpu[4]", "ram[5]", "psu[4]", "software[13]"]) assert.ok(result.stdout.includes(`\n${header}{`), header);
   assert.match(result.stdout, /^bin: /);
   assert.match(result.stdout, /\n  M-Mate J12-40,1,not sold,7\.2,8,0\.6\n/);
-  assert.match(result.stdout, /\n  Porter-triX lr8,3,74760,HACK 12-25,unknown\n/);
+  assert.match(result.stdout, /\n  Porter-triX lr8,3,74760,HACK 12-25,known\n/);
   assert.match(result.stdout, /\nhelp\[2\]:\n/);
 });
 
